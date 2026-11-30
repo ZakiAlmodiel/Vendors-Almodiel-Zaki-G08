@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Reservation #{{ reservation.pk }}{% endblock %}
+{% block content %}
+<p>
+  {% if is_vendor %}<a href="{% url 'vendor_reservations' %}">&larr; All reservations</a>
+  {% else %}<a href="{% url 'my_reservations' %}">&larr; My reservations</a>{% endif %}
+</p>
+
+<div class="toolbar">
+  <h1>Reservation #{{ reservation.pk }}</h1>
+  <span class="badge badge-{{ reservation.status }}">{{ reservation.status }}</span>
+</div>
+
+<div class="card">
+  <dl class="details">
+    <dt>Vendor</dt><dd>{{ reservation.schedule.vendor.business_name }}</dd>
+    {% if is_vendor %}
+      <dt>Customer</dt>
+      <dd>{{ reservation.customer.first_name }} {{ reservation.customer.last_name }}
+        ({{ reservation.customer.email }}{% if reservation.customer.contact_number %}, {{ reservation.customer.contact_number }}{% endif %})</dd>
+    {% endif %}
+    <dt>Date</dt><dd>{{ reservation.schedule.selling_date|date:"D, M j, Y" }}</dd>
+    <dt>Selling hours</dt>
+    <dd>{{ reservation.schedule.start_time|time:"g:i A" }} – {{ reservation.schedule.end_time|time:"g:i A" }}</dd>
+    <dt>Location</dt><dd>{{ reservation.schedule.location.location_name }}</dd>
+    <dt>Pickup time</dt><dd>{{ reservation.pickup_time|time:"g:i A" }}</dd>
+    <dt>Remarks</dt><dd>{{ reservation.remarks|default:"-" }}</dd>
+  </dl>
+</div>
+
+<h2>Items</h2>
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Product</th><th>Unit price</th><th>Qty</th><th>Subtotal</th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.product.product_name }}</td>
+      <td>₱{{ item.unit_price }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>₱{{ item.subtotal }}</td>
+    </tr>
+    {% endfor %}
+    <tr><td colspan="3"><strong>Total</strong></td><td><strong>₱{{ reservation.total }}</strong></td></tr>
+  </table>
+</div>
+
+<div class="actions" style="margin:16px 0">
+  {% if can_edit %}
+    <a class="btn" href="{% url 'reservation_edit' reservation.pk %}">Edit</a>
+  {% endif %}
+
+  {% for s in vendor_actions %}
+  <form method="post" action="{% url 'reservation_status' reservation.pk %}" class="inline">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="{{ s }}">
+    <button type="submit" class="btn {% if s == 'Cancelled' %}btn-danger{% endif %}">
+      {% if s == "Confirmed" %}Confirm reservation
+      {% elif s == "Completed" %}Mark as completed
+      {% else %}Cancel reservation{% endif %}
+    </button>
+  </form>
+  {% endfor %}
+
+  {% if can_cancel %}
+  <form method="post" action="{% url 'reservation_status' reservation.pk %}" class="inline"
+        onsubmit="return confirm('Cancel this reservation?');">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="Cancelled">
+    <button type="submit" class="btn btn-danger">Cancel reservation</button>
+  </form>
+  {% endif %}
+</div>
+
+<h2>Status history</h2>
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>When</th><th>Change</th><th>By</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.changed_at|date:"M j, Y g:i A" }}</td>
+      <td>{% if h.old_status %}{{ h.old_status }} &rarr; {% endif %}{{ h.new_status }}</td>
+      <td>{{ h.changed_by.first_name }} {{ h.changed_by.last_name }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My Schedules{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>My Schedules</h1>
+  <a class="btn" href="{% url 'schedule_create' %}">Add schedule</a>
+</div>
+
+{% if schedules %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Date</th><th>Time</th><th>Location</th><th></th></tr>
+    {% for s in schedules %}
+    <tr>
+      <td>{{ s.selling_date|date:"D, M j, Y" }}</td>
+      <td>{{ s.start_time|time:"g:i A" }} – {{ s.end_time|time:"g:i A" }}</td>
+      <td>{{ s.location.location_name }}</td>
+      <td>
+        {% if s.has_reservations %}
+          <span class="muted">Has reservations</span>
+        {% else %}
+        <div class="actions">
+          <a class="btn btn-sm btn-light" href="{% url 'schedule_edit' s.pk %}">Edit</a>
+          <form method="post" action="{% url 'schedule_delete' s.pk %}" class="inline"
+                onsubmit="return confirm('Delete this schedule?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">No schedules yet. Add a location first, then a schedule.</p></div>
+{% endif %}
+{% endblock %}

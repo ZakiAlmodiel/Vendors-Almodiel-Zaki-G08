@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Reservations{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>My Reservations</h1>
+  <a class="btn" href="{% url 'vendor_list' %}">Reserve more</a>
+</div>
+
+<div class="actions" style="margin-bottom:16px">
+  <a class="btn btn-sm {% if status %}btn-light{% endif %}" href="?">All</a>
+  {% for s in statuses %}
+  <a class="btn btn-sm {% if s != status %}btn-light{% endif %}" href="?status={{ s }}">{{ s }}</a>
+  {% endfor %}
+</div>
+
+{% if reservations %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>#</th><th>Vendor</th><th>Date</th><th>Pickup</th><th>Total</th><th>Status</th><th></th></tr>
+    {% for r in reservations %}
+    <tr>
+      <td>{{ r.pk }}</td>
+      <td>{{ r.schedule.vendor.business_name }}</td>
+      <td>{{ r.schedule.selling_date|date:"M j, Y" }}</td>
+      <td>{{ r.pickup_time|time:"g:i A" }}</td>
+      <td>₱{{ r.total }}</td>
+      <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+      <td><a class="btn btn-sm btn-light" href="{% url 'reservation_detail' r.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">No reservations found.</p></div>
+{% endif %}
+{% endblock %}

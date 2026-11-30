@@ -5,11 +5,38 @@
 <p class="muted">Manage your products, selling schedules, and customer reservations.</p>
 
 <div class="grid">
-  <div class="card"><h3>Products</h3><p class="muted">Coming soon</p></div>
-  <div class="card"><h3>Locations &amp; Schedules</h3><p class="muted">Coming soon</p></div>
-  <div class="card"><h3>Reservations</h3><p class="muted">Coming soon</p></div>
+  <a class="card link-card" href="{% url 'vendor_reservations' %}?status=Pending">
+    <h3>Reservations</h3><p class="muted">{{ pending_count }} pending</p>
+  </a>
+  <a class="card link-card" href="{% url 'product_list' %}">
+    <h3>Products</h3><p class="muted">{{ product_count }} listed</p>
+  </a>
+  <a class="card link-card" href="{% url 'schedule_list' %}">
+    <h3>Schedules</h3><p class="muted">{{ schedule_count }} upcoming</p>
+  </a>
+  <a class="card link-card" href="{% url 'location_list' %}">
+    <h3>Locations</h3><p class="muted">Where you sell</p>
+  </a>
   <a class="card link-card" href="{% url 'profile' %}">
     <h3>Business Profile</h3><p class="muted">View and update your details</p>
   </a>
 </div>
+
+<h2>Recent reservations</h2>
+{% if recent %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>#</th><th>Customer</th><th>Date</th><th>Status</th><th></th></tr>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.pk }}</td>
+      <td>{{ r.customer.first_name }} {{ r.customer.last_name }}</td>
+      <td>{{ r.schedule.selling_date|date:"M j, Y" }}</td>
+      <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+      <td><a class="btn btn-sm btn-light" href="{% url 'reservation_detail' r.pk %}">Manage</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}<p class="muted">No reservations yet.</p>{% endif %}
 {% endblock %}

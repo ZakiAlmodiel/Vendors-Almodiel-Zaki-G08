@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.business_name }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'vendor_list' %}">&larr; All vendors</a></p>
+<h1>{{ vendor.business_name }}</h1>
+<p class="muted">{{ vendor.description|default:"No description" }}</p>
+
+<h2>Products</h2>
+{% if products %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Product</th><th>Price</th><th>Availability</th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.product_name }}<br><small class="muted">{{ p.description }}</small></td>
+      <td>₱{{ p.price }}</td>
+      <td>
+        {% if p.can_reserve %}<span class="badge badge-Completed">Available</span>
+        {% else %}<span class="badge badge-Cancelled">Not available</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}<p class="muted">No products listed yet.</p>{% endif %}
+
+<h2>Upcoming schedules</h2>
+{% if schedules %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Date</th><th>Time</th><th>Location</th><th></th></tr>
+    {% for s in schedules %}
+    <tr>
+      <td>{{ s.selling_date|date:"D, M j, Y" }}</td>
+      <td>{{ s.start_time|time:"g:i A" }} – {{ s.end_time|time:"g:i A" }}</td>
+      <td>{{ s.location.location_name }}<br><small class="muted">{{ s.location.description }}</small></td>
+      <td><a class="btn btn-sm" href="{% url 'reservation_create' s.pk %}">Reserve</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}<p class="muted">No upcoming schedules.</p>{% endif %}
+
+{% endblock %}
