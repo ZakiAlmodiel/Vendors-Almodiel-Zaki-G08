@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Browse Vendors{% endblock %}
+{% block content %}
+<h1>Browse Vendors</h1>
+<form method="get" class="search">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search by vendor or product name">
+  <button type="submit" class="btn">Search</button>
+</form>
+
+<div class="grid">
+  {% for v in vendors %}
+  <a class="card link-card" href="{% url 'vendor_detail' v.pk %}">
+    <h3>{{ v.business_name }}</h3>
+    <p class="muted">{{ v.description|truncatechars:90|default:"No description" }}</p>
+  </a>
+  {% empty %}
+  <p class="muted">No vendors found.</p>
+  {% endfor %}
+</div>
+{% endblock %}

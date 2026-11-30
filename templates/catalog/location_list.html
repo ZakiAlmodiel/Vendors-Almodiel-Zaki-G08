@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My Locations{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>My Locations</h1>
+  <a class="btn" href="{% url 'location_create' %}">Add location</a>
+</div>
+
+{% if locations %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Location</th><th>Directions / landmark</th><th>Status</th><th></th></tr>
+    {% for l in locations %}
+    <tr>
+      <td>{{ l.location_name }}</td>
+      <td>{{ l.description|default:"-" }}</td>
+      <td>
+        {% if l.is_active %}<span class="badge badge-Completed">Active</span>
+        {% else %}<span class="badge badge-Cancelled">Inactive</span>{% endif %}
+      </td>
+      <td>
+        <div class="actions">
+          <a class="btn btn-sm btn-light" href="{% url 'location_edit' l.pk %}">Edit</a>
+          <form method="post" action="{% url 'location_toggle' l.pk %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-light">
+              {% if l.is_active %}Deactivate{% else %}Activate{% endif %}
+            </button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">No locations yet. Add one before creating a schedule.</p></div>
+{% endif %}
+{% endblock %}
