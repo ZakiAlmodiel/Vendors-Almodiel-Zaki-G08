@@ -5,10 +5,33 @@
 <p class="muted">Find vendors, check what is available, and reserve products for pickup.</p>
 
 <div class="grid">
-  <div class="card"><h3>Browse Vendors</h3><p class="muted">Coming soon</p></div>
-  <div class="card"><h3>My Reservations</h3><p class="muted">Coming soon</p></div>
+  <a class="card link-card" href="{% url 'vendor_list' %}">
+    <h3>Browse Vendors</h3><p class="muted">See products and selling schedules</p>
+  </a>
+  <a class="card link-card" href="{% url 'my_reservations' %}">
+    <h3>My Reservations</h3>
+    <p class="muted">{{ active_count }} active (limit 3)</p>
+  </a>
   <a class="card link-card" href="{% url 'profile' %}">
     <h3>My Profile</h3><p class="muted">View and update your details</p>
   </a>
 </div>
+
+<h2>Recent reservations</h2>
+{% if recent %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>#</th><th>Vendor</th><th>Date</th><th>Status</th><th></th></tr>
+    {% for r in recent %}
+    <tr>
+      <td>{{ r.pk }}</td>
+      <td>{{ r.schedule.vendor.business_name }}</td>
+      <td>{{ r.schedule.selling_date|date:"M j, Y" }}</td>
+      <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+      <td><a class="btn btn-sm btn-light" href="{% url 'reservation_detail' r.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}<p class="muted">No reservations yet.</p>{% endif %}
 {% endblock %}
