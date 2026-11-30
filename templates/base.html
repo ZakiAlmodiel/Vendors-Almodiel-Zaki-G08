@@ -13,14 +13,20 @@
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'dashboard' %}">Dashboard</a>
+
+
         {% if user.role == "Vendor" %}
-          <span class="soon" title="Coming soon">Products</span>
-          <span class="soon" title="Coming soon">Schedules</span>
+          <a href="{% url 'product_list' %}">Products</a>
+          <a href="{% url 'location_list' %}">Locations</a>
+          <a href="{% url 'schedule_list' %}">Schedules</a>
           <span class="soon" title="Coming soon">Reservations</span>
         {% else %}
-          <span class="soon" title="Coming soon">Browse Vendors</span>
+          <a href="{% url 'vendor_list' %}">Browse Vendors</a>
           <span class="soon" title="Coming soon">My Reservations</span>
         {% endif %}
+
+
+
         <a href="{% url 'profile' %}">Profile</a>
         <form method="post" action="{% url 'logout' %}" class="inline">
           {% csrf_token %}

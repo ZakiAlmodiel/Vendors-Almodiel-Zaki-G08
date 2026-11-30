@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My Products{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>My Products</h1>
+  <a class="btn" href="{% url 'product_create' %}">Add product</a>
+</div>
+
+{% if products %}
+<div class="table-wrap">
+  <table class="table">
+    <tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
+    {% for p in products %}
+    <tr>
+      <td>{{ p.product_name }}<br><small class="muted">{{ p.description }}</small></td>
+      <td>₱{{ p.price }}</td>
+      <td>{{ p.stock_quantity }}</td>
+      <td>
+        {% if p.is_available %}<span class="badge badge-Completed">Available</span>
+        {% else %}<span class="badge badge-Cancelled">Not available</span>{% endif %}
+      </td>
+      <td>
+        <div class="actions">
+          <a class="btn btn-sm btn-light" href="{% url 'product_edit' p.pk %}">Edit</a>
+          <form method="post" action="{% url 'product_delete' p.pk %}" class="inline"
+                onsubmit="return confirm('Remove this product?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">You have no products yet. Add your first one.</p></div>
+{% endif %}
+{% endblock %}
