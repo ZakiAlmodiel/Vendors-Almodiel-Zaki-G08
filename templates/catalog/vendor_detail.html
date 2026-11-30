@@ -28,15 +28,17 @@
 {% if schedules %}
 <div class="table-wrap">
   <table class="table">
-    <tr><th>Date</th><th>Time</th><th>Location</th></tr>
+    <tr><th>Date</th><th>Time</th><th>Location</th><th></th></tr>
     {% for s in schedules %}
     <tr>
       <td>{{ s.selling_date|date:"D, M j, Y" }}</td>
       <td>{{ s.start_time|time:"g:i A" }} – {{ s.end_time|time:"g:i A" }}</td>
       <td>{{ s.location.location_name }}<br><small class="muted">{{ s.location.description }}</small></td>
+      <td><a class="btn btn-sm" href="{% url 'reservation_create' s.pk %}">Reserve</a></td>
     </tr>
     {% endfor %}
   </table>
 </div>
 {% else %}<p class="muted">No upcoming schedules.</p>{% endif %}
+
 {% endblock %}
