@@ -3,6 +3,9 @@ from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django.utils import timezone
+
+from reservations.models import Reservation
 
 from .decorators import role_required
 from .forms import RegisterForm, UserProfileForm, VendorProfileForm
@@ -40,12 +43,29 @@ def dashboard(request):
 
 @role_required(User.Role.CUSTOMER)
 def customer_dashboard(request):
-    return render(request, "accounts/customer_dashboard.html")
+    mine = Reservation.objects.filter(customer=request.user)
+    context = {
+        "active_count": mine.filter(
+            status__in=[Reservation.Status.PENDING, Reservation.Status.CONFIRMED]
+        ).count(),
+        "recent": mine.select_related("schedule__vendor")[:5],
+    }
+    return render(request, "accounts/customer_dashboard.html", context)
 
 
 @role_required(User.Role.VENDOR)
 def vendor_dashboard(request):
-    return render(request, "accounts/vendor_dashboard.html")
+    vendor = request.user.vendor
+    incoming = Reservation.objects.filter(schedule__vendor=vendor)
+    context = {
+        "pending_count": incoming.filter(status=Reservation.Status.PENDING).count(),
+        "product_count": vendor.products.filter(is_deleted=False).count(),
+        "schedule_count": vendor.schedules.filter(
+            selling_date__gte=timezone.localdate()
+        ).count(),
+        "recent": incoming.select_related("customer", "schedule")[:5],
+    }
+    return render(request, "accounts/vendor_dashboard.html", context)
 
 
 @login_required
