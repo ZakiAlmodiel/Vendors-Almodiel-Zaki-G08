@@ -18,10 +18,10 @@
           <a href="{% url 'product_list' %}">Products</a>
           <a href="{% url 'location_list' %}">Locations</a>
           <a href="{% url 'schedule_list' %}">Schedules</a>
-          <span class="soon" title="Coming soon">Reservations</span>
+          <a href="{% url 'vendor_reservations' %}">Reservations</a>
         {% else %}
           <a href="{% url 'vendor_list' %}">Browse Vendors</a>
-          <span class="soon" title="Coming soon">My Reservations</span>
+          <a href="{% url 'my_reservations' %}">My Reservations</a>
         {% endif %}
 
 
