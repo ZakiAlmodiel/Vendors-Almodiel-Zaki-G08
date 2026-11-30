@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="muted">
+  {{ schedule.vendor.business_name }} &middot;
+  {{ schedule.selling_date|date:"D, M j, Y" }} &middot;
+  {{ schedule.start_time|time:"g:i A" }} – {{ schedule.end_time|time:"g:i A" }} &middot;
+  {{ schedule.location.location_name }}
+</p>
+
+<div class="card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+
+    <h3>Products</h3>
+    {% if form.item_rows %}
+    <div class="table-wrap">
+      <table class="table">
+        <tr><th>Product</th><th>Price</th><th>In stock</th><th>Quantity</th></tr>
+        {% for row in form.item_rows %}
+        <tr>
+          <td>{{ row.product.product_name }}<br><small class="muted">{{ row.product.description }}</small></td>
+          <td>₱{{ row.product.price }}</td>
+          <td>{{ row.product.stock_quantity }}</td>
+          <td>
+            {{ row.field }}
+            {% for e in row.field.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">This vendor has no products available right now.</p>
+    {% endif %}
+
+    <div class="field" style="margin-top:16px">
+      <label for="{{ form.pickup_time.id_for_label }}">Pickup time</label>
+      {{ form.pickup_time }}
+      {% for e in form.pickup_time.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="{{ form.remarks.id_for_label }}">Remarks (optional)</label>
+      {{ form.remarks }}
+      {% for e in form.remarks.errors %}<p class="error-text">{{ e }}</p>{% endfor %}
+    </div>
+
+    <button type="submit" class="btn">Save reservation</button>
+    <a class="btn btn-light" href="{% url 'my_reservations' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
