@@ -16,8 +16,9 @@
       <td>{{ s.start_time|time:"g:i A" }} – {{ s.end_time|time:"g:i A" }}</td>
       <td>{{ s.location.location_name }}</td>
       <td>
-        {% if s.has_reservations %}
-          <span class="muted">Has reservations</span>
+        {% if s.reservation_total %}
+          <span class="muted">Locked: {{ s.reservation_total }} reservation(s).
+            <a href="{% url 'vendor_reservations' %}">View</a></span>
         {% else %}
         <div class="actions">
           <a class="btn btn-sm btn-light" href="{% url 'schedule_edit' s.pk %}">Edit</a>

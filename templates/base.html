@@ -7,6 +7,25 @@
   <title>{% block title %}{% endblock %} | Vendors</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+
+  <script>
+    // Disable submit buttons after the first click so a form cannot be sent twice.
+    document.addEventListener("submit", function (e) {
+      if (e.defaultPrevented) return;  // the user cancelled a confirm() dialog
+      e.target.querySelectorAll('button[type="submit"]').forEach(function (b) {
+        b.disabled = true;
+      });
+    });
+    // Re-enable buttons if the user comes back with the browser Back button.
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) {
+        document.querySelectorAll('button[type="submit"]').forEach(function (b) {
+          b.disabled = false;
+        });
+      }
+    });
+  </script>
+  
 <body>
   <header class="topbar">
     <a class="brand" href="{% url 'dashboard' %}">Vendors</a>
