@@ -29,8 +29,11 @@ class Product(models.Model):
     class Meta:
         ordering = ["product_name"]
         constraints = [
+            # ISS-01: only products that are not deleted must have unique names.
             models.UniqueConstraint(
-                fields=["vendor", "product_name"], name="uniq_vendor_product_name"
+                fields=["vendor", "product_name"],
+                condition=Q(is_deleted=False),
+                name="uniq_vendor_product_name",
             ),
             models.CheckConstraint(
                 condition=Q(price__gt=0), name="product_price_gt_0"

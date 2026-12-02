@@ -21,12 +21,10 @@ class ProductForm(forms.ModelForm):
     def clean_product_name(self):
         name = self.cleaned_data["product_name"].strip()
         clash = Product.objects.filter(
-            vendor=self.vendor, product_name__iexact=name
+            vendor=self.vendor, product_name__iexact=name, is_deleted=False
         ).exclude(pk=self.instance.pk)
         if clash.exists():
-            raise forms.ValidationError(
-                "You already have a product with this name (removed products also count)."
-            )
+            raise forms.ValidationError("You already have a product with this name.")
         return name
 
 
