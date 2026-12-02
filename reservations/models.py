@@ -1,5 +1,6 @@
 from decimal import Decimal
-
+from django.db import models
+from django.db.models import Q
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -59,12 +60,22 @@ class ReservationItem(models.Model):
         Product, on_delete=models.PROTECT, related_name="reservation_items"
     )
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
-    unit_price = models.DecimalField(max_digits=8, decimal_places=2)  # BR-25
+    unit_price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )  # BR-25
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=["reservation", "product"], name="uniq_reservation_product"
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1), name="item_quantity_gte_1"
+            ),
+            models.CheckConstraint(
+                condition=Q(unit_price__gt=0), name="item_unit_price_gt_0"
             ),
         ]
 

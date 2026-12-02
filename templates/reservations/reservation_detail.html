@@ -50,7 +50,8 @@
   {% endif %}
 
   {% for s in vendor_actions %}
-  <form method="post" action="{% url 'reservation_status' reservation.pk %}" class="inline">
+  <form method="post" action="{% url 'reservation_status' reservation.pk %}" class="inline"
+        onsubmit="return confirm('Change this reservation to {{ s }}?');">
     {% csrf_token %}
     <input type="hidden" name="status" value="{{ s }}">
     <button type="submit" class="btn {% if s == 'Cancelled' %}btn-danger{% endif %}">
