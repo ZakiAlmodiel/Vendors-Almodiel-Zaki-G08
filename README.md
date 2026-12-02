@@ -32,6 +32,21 @@ Built with Django (templates), and PostgreSQL.
 6. Run `python manage.py migrate`
 7. Run `python manage.py runserver` and open http://127.0.0.1:8000/
 
+## Running the tests
+1. Make sure PostgreSQL is running and your `.env` is set up.
+2. Activate the virtual environment: `venv\Scripts\activate`
+3. Run all tests: `python manage.py test`
+4. Run one app only: `python manage.py test reservations`
+
+Django creates a temporary `test_vendors_db` database for the run and removes it afterwards.
+
+## Hardening (Project Development 3)
+- Custom 403, 404, and 500 pages; `DEBUG` and `ALLOWED_HOSTS` are controlled from `.env`
+- Role and ownership checks inside every view; other users' records return 404
+- POST-only data changes with CSRF tokens, confirmation dialogs on delete and status changes
+- Database constraints, `PROTECT` foreign keys, and locked transactions for reservations
+- 50+ automated tests for accounts, catalog, and reservations
+
 ## Branches
 - `main`: stable releases
 - `develop`: integration
