@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.db.models import Count, Q
 
 from accounts.decorators import role_required
 from accounts.models import User, Vendor
@@ -132,11 +133,12 @@ def location_toggle(request, pk):
 
 @vendor_only
 def schedule_list(request):
-    schedules = Schedule.objects.filter(vendor=request.user.vendor).select_related(
-        "location"
+    schedules = (
+        Schedule.objects.filter(vendor=request.user.vendor)
+        .select_related("location")
+        .annotate(reservation_total=Count("reservations"))  # one query, no N+1
     )
     return render(request, "catalog/schedule_list.html", {"schedules": schedules})
-
 
 @vendor_only
 def schedule_create(request):

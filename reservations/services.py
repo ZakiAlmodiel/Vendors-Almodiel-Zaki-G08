@@ -1,5 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils import timezone
 
+from accounts.models import Vendor
 from catalog.models import Product
 
 from .models import Reservation, ReservationItem, ReservationStatusHistory
@@ -28,10 +31,27 @@ def _record(reservation, old_status, new_status, user):
     )
 
 
+def _check_rules(schedule, pickup_time, quantities):
+    """Re-check the main rules inside the transaction (never trust the form alone)."""
+    if schedule.selling_date < timezone.localdate():  # BR-21
+        raise ReservationError("This schedule is in the past and can no longer be reserved.")
+    if schedule.vendor.status != Vendor.Status.ACTIVE:  # BR-07
+        raise ReservationError("This vendor is not active.")
+    if not (schedule.start_time <= pickup_time <= schedule.end_time):  # BR-22
+        raise ReservationError("Pickup time must be within the schedule hours.")
+    if not quantities:  # BR-20
+        raise ReservationError("A reservation needs at least one item.")
+
+
 def _add_items(reservation, quantities, keep_prices=None):
     keep_prices = keep_prices or {}
+    vendor_id = reservation.schedule.vendor_id
     for product, qty in quantities.items():
         fresh = Product.objects.select_for_update().get(pk=product.pk)
+        if fresh.vendor_id != vendor_id:  # BR-19
+            raise ReservationError("All items must be from the same vendor.")
+        if qty < 1:  # BR-20
+            raise ReservationError("Quantity must be at least 1.")
         if not fresh.can_reserve or qty > fresh.stock_quantity:
             raise ReservationError(f"Not enough stock for {fresh.product_name}.")
         ReservationItem.objects.create(
@@ -45,7 +65,11 @@ def _add_items(reservation, quantities, keep_prices=None):
 
 @transaction.atomic
 def create_reservation(customer, schedule, pickup_time, remarks, quantities):
-    if active_count(customer) >= MAX_ACTIVE:
+    # Lock the customer row so two requests at once cannot both pass the limit.
+    get_user_model().objects.select_for_update().get(pk=customer.pk)
+
+    _check_rules(schedule, pickup_time, quantities)
+    if active_count(customer) >= MAX_ACTIVE:  # BR-23
         raise ReservationError(
             f"You can only have {MAX_ACTIVE} active reservations at a time."
         )
@@ -65,6 +89,8 @@ def update_reservation(reservation, pickup_time, remarks, quantities):
     reservation = Reservation.objects.select_for_update().get(pk=reservation.pk)
     if reservation.status != Reservation.Status.PENDING:  # BR-28
         raise ReservationError("Only Pending reservations can be edited.")
+    _check_rules(reservation.schedule, pickup_time, quantities)
+
     old_prices = {i.product_id: i.unit_price for i in reservation.items.all()}
     reservation.items.all().delete()
     reservation.pickup_time = pickup_time
@@ -83,7 +109,7 @@ def change_status(reservation, new_status, user):
     )
     old_status = reservation.status
 
-    if new_status not in Reservation.ALLOWED_TRANSITIONS.get(old_status, []):
+    if new_status not in Reservation.ALLOWED_TRANSITIONS.get(old_status, []):  # BR-27
         raise ReservationError(f"A {old_status} reservation cannot be changed to {new_status}.")
 
     is_vendor = reservation.schedule.vendor.user_id == user.id
