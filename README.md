@@ -3,6 +3,36 @@
 A vendor listing and reservation management system for local student vendors.
 Built with Django (templates), and PostgreSQL.
 
+## Deployment
+**Live site:** https://vendors-almodiel.onrender.com
+
+Hosted on Render (free web service) with a Supabase PostgreSQL database.
+The first load may take up to a minute because the free service sleeps when idle.
+
+## Test accounts (test passwords only)
+| Role | Email | Password |
+|---|---|---|
+| Vendor | vendor1@test.com | Test@12345 |
+| Customer | customer1@test.com | Test@12345 |
+| Customer | customer2@test.com | Test@12345 |
+
+## Deployment steps followed
+1. Added production settings: `DEBUG` from environment, `ALLOWED_HOSTS` and
+   `CSRF_TRUSTED_ORIGINS` from environment, WhiteNoise for static files,
+   HTTPS and secure cookie settings when `DEBUG=False`.
+2. Added `gunicorn` and `whitenoise` to `requirements.txt`.
+3. Created a PostgreSQL database on Supabase and copied the session pooler connection string.
+4. Created a Render Web Service connected to the `main` branch of this repository.
+5. Build command:
+   `pip install -r requirements.txt && python manage.py collectstatic --no-input && python manage.py migrate`
+6. Start command: `gunicorn config.wsgi:application`
+7. Set environment variables on Render: `SECRET_KEY`, `DEBUG=False`, `DATABASE_URL`,
+   `PYTHON_VERSION`, `WEB_CONCURRENCY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`.
+8. Deployed, then registered the test accounts and added sample data through the live site.
+
+## Environment variables
+See `.env.example`. Secrets are never committed.
+
 ## Roles
 - **Customer**: browses vendors, reserves products for pickup, manages own reservations.
 - **Vendor**: manages products, locations, schedules, and customer reservations.
